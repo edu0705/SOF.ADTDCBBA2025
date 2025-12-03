@@ -116,16 +116,20 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'users.User'
 
 # --- REST FRAMEWORK CONFIG ---
+# adtdcbba_backend/settings/base.py
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        # 'rest_framework_simplejwt.authentication.JWTAuthentication', 
-        # COMENTADO: Usamos nuestra autenticación personalizada que lee cookies
         'users.authentication.CustomJWTAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    
+    # --- AGREGAR ESTAS LÍNEAS PARA PAGINACIÓN ---
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10, # O el número que prefieras por página
 }
 
 # --- JWT CONFIG ---

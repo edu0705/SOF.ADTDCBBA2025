@@ -4,21 +4,31 @@
 
 @layer base {
   body {
-    /* Fondo gris muy suave con un toque azulado para modernidad */
-    @apply bg-slate-50 text-slate-800 antialiased font-sans selection:bg-blue-100 selection:text-blue-700;
+    /* Estilos base para modo claro y oscuro.
+      En modo oscuro (dark:), el fondo pasa a gris muy oscuro (slate-950)
+      y el texto a blanco suave (slate-100).
+    */
+    @apply bg-slate-50 text-slate-800 antialiased font-sans 
+           selection:bg-blue-100 selection:text-blue-700
+           dark:bg-slate-950 dark:text-slate-100 
+           dark:selection:bg-blue-900 dark:selection:text-blue-100
+           transition-colors duration-300;
   }
 }
 
-/* Efecto Cristal (Glassmorphism) */
+/* Efecto Cristal (Glassmorphism) Adaptado */
 .glass {
-  @apply bg-white/80 backdrop-blur-xl border border-white/40 shadow-lg;
+  @apply bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl 
+         border border-white/40 dark:border-slate-700/40 shadow-lg;
 }
 
 .glass-panel {
-  @apply bg-white/50 backdrop-blur-md border border-white/30 shadow-sm hover:shadow-md transition-all duration-300;
+  @apply bg-white/50 dark:bg-slate-800/50 backdrop-blur-md 
+         border border-white/30 dark:border-slate-700/30 
+         shadow-sm hover:shadow-md transition-all duration-300;
 }
 
-/* Scrollbar invisible pero funcional */
+/* Scrollbar Personalizado */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -27,8 +37,8 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full;
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-slate-400;
+  @apply bg-slate-400 dark:bg-slate-600;
 }

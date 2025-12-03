@@ -1,8 +1,9 @@
 import os
 import django
 
-# 1. Configurar settings ANTES de importar channels
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'adtdcbba_backend.settings.prod')
+# CORRECCIÓN: Usamos 'base' por defecto. En producción, el Dockerfile o Gunicorn/Daphne
+# sobreescribirán esto con la variable de entorno DJANGO_SETTINGS_MODULE.
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'adtdcbba_backend.settings.base')
 django.setup()
 
 from django.core.asgi import get_asgi_application
@@ -12,7 +13,10 @@ from channels.security.websocket import AllowedHostsOriginValidator
 import competencias.routing
 
 application = ProtocolTypeRouter({
+    # Django's ASGI application to handle traditional HTTP requests
     "http": get_asgi_application(),
+
+    # WebSocket handler
     "websocket": AllowedHostsOriginValidator(
         AuthMiddlewareStack(
             URLRouter(

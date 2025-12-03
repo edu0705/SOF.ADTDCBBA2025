@@ -1,30 +1,44 @@
 from rest_framework_simplejwt.authentication import JWTAuthentication
-from rest_framework_simplejwt.exceptions import InvalidToken, AuthenticationFailed, TokenError
+from rest_framework.authentication import CSRFCheck
+from rest_framework import exceptions
 from django.conf import settings
+
+def enforce_csrf(request):
+    """
+    Verifica manualmente el token CSRF para peticiones basadas en cookies.
+    """
+    check = CSRFCheck(request)
+    # CSRFCheck internamente necesita procesar la vista, reason_no_csrf() devuelve el fallo si lo hay
+    check.process_request(request)
+    reason = check.process_view(request, None, (), {})
+    if reason:
+        raise exceptions.PermissionDenied(f'CSRF Failed: {reason}')
 
 class CustomJWTAuthentication(JWTAuthentication):
     def authenticate(self, request):
-        # 1. Busca en el Header (Bearer ...)
         header = self.get_header(request)
+        raw_token = None
+
+        # 1. Prioridad: Header (No requiere CSRF extra porque JS debe inyectarlo)
+        if header is not None:
+            raw_token = self.get_raw_token(header)
         
-        if header is None:
-            # 2. Si no hay header, busca en la cookie definida en settings
+        # 2. Fallback: Cookie (REQUIERE validación CSRF)
+        if raw_token is None:
             cookie_name = getattr(settings, 'AUTH_COOKIE', 'access_token')
             raw_token = request.COOKIES.get(cookie_name)
-        else:
-            raw_token = self.get_raw_token(header)
+            
+            # Si leemos de cookie, OBLIGATORIAMENTE validamos CSRF
+            if raw_token is not None:
+                enforce_csrf(request)
 
-        # Si no encontramos token por ningún lado, retornamos None (Usuario Anónimo)
         if raw_token is None:
             return None
 
         try:
-            # Intentamos validar el token
             validated_token = self.get_validated_token(raw_token)
             return self.get_user(validated_token), validated_token
-            
-        except (InvalidToken, TokenError, AuthenticationFailed):
-            # CRÍTICO: Si el token está malformado o expirado, no lanzamos error.
-            # Retornamos None para que Django trate al usuario como "no logueado"
-            # y permita el acceso a vistas públicas (como Login o Refresh)
+        except Exception:
+            # Retornamos None para fallar silenciosamente y permitir que DRF
+            # pruebe otras clases de autenticación o maneje el error 401 estándar.
             return None

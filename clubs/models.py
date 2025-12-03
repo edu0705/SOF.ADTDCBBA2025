@@ -1,17 +1,21 @@
 from django.db import models
-from django.conf import settings  # <--- ESTO ES VITAL
+from django.conf import settings
 
 class Club(models.Model):
+    name = models.CharField(max_length=100)
+    sigla = models.CharField(max_length=20, blank=True, null=True, help_text="Ej: CTT, CTI")
+    ciudad = models.CharField(max_length=100, blank=True, null=True)
+    presidente = models.CharField(max_length=100, blank=True, null=True)
+    logo = models.ImageField(upload_to='logos_clubes/', blank=True, null=True)
+    
+    # Usuario encargado del club (opcional)
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, # Debe decir esto, NO 'User' a secas
+        settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name='club_managed'
     )
-    name = models.CharField(max_length=100)
-    president_name = models.CharField(max_length=100, blank=True, null=True)
-    address = models.CharField(max_length=200, blank=True, null=True)
 
     def __str__(self):
-        return self.name
+        return f"{self.name} ({self.sigla})" if self.sigla else self.name

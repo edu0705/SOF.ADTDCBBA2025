@@ -4,27 +4,27 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class', // <--- ACTIVADO: Permite alternar tema manualmente con clase CSS
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'], // Fuente limpia y legible
+        sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
-        // Paleta "Deep Corporate"
         primary: {
           50: '#f0f9ff',
           100: '#e0f2fe',
-          500: '#0ea5e9', // Azul vibrante para acciones
+          500: '#0ea5e9',
           600: '#0284c7',
           700: '#0369a1',
-          900: '#0c4a6e', // Azul marino profundo
+          900: '#0c4a6e',
         },
         slate: {
-          800: '#1e293b', // Fondos oscuros elegantes
-          900: '#0f172a', // Casi negro
+          800: '#1e293b',
+          900: '#0f172a',
         },
         gold: {
-          500: '#eab308', // Detalles de victoria/premio
+          500: '#eab308',
         }
       },
       animation: {

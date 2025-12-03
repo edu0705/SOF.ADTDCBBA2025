@@ -1,79 +1,47 @@
 from django.contrib import admin
 from .models import Deportista, Arma, DocumentoDeportista, PrestamoArma
 
-# --- INLINES ---
-# Esto permite ver y editar Armas y Documentos dentro de la pantalla del Deportista
 class ArmaInline(admin.TabularInline):
+    """Muestra las armas que posee el deportista en su perfil"""
     model = Arma
     extra = 0
-    fields = ('tipo', 'marca', 'modelo', 'calibre', 'serie', 'matricula')
+    show_change_link = True
 
-class DocumentoInline(admin.TabularInline):
+class DocumentoInline(admin.StackedInline):
+    """Muestra documentos escaneados (Cédula, Licencias)"""
     model = DocumentoDeportista
     extra = 0
-    readonly_fields = ('uploaded_at',)
 
-# --- ADMIN PRINCIPAL ---
 @admin.register(Deportista)
 class DeportistaAdmin(admin.ModelAdmin):
-    # SOLUCIÓN DEL ERROR: Usamos los campos reales en lugar de 'last_name'
-    list_display = (
-        'codigo_unico',
-        'apellido_paterno', 
-        'apellido_materno', 
-        'first_name', 
-        'club', 
-        'tipo_modalidad', 
-        'status',
-        'get_edad_display' # Usamos un método wrapper para mostrar la edad
-    )
+    list_display = ('full_name', 'ci', 'club', 'tipo_modalidad', 'fecha_vencimiento_credencial', 'es_activo')
+    list_filter = ('tipo_modalidad', 'club', 'genero', 'es_activo')
+    search_fields = ('first_name', 'apellido_paterno', 'apellido_materno', 'ci')
+    inlines = [ArmaInline, DocumentoInline]
     
-    list_filter = ('status', 'tipo_modalidad', 'club', 'es_invitado', 'departamento_origen')
+    # Para facilitar búsquedas desde otros módulos (como Inscripciones)
+    ordering = ['apellido_paterno']
     
-    search_fields = ('first_name', 'apellido_paterno', 'apellido_materno', 'ci', 'codigo_unico')
-    
-    # Organiza el formulario en pestañas o secciones para que sea más ordenado
-    fieldsets = (
-        ('Información Personal', {
-            'fields': (
-                ('first_name', 'apellido_paterno', 'apellido_materno'),
-                ('ci', 'fecha_nacimiento'),
-                ('email_user_link', 'foto'), # Campo calculado opcional
-            )
-        }),
-        ('Afiliación y Club', {
-            'fields': ('club', 'codigo_unico', 'status', 'es_invitado', 'departamento_origen')
-        }),
-        ('Gestión Deportiva', {
-            'fields': ('tipo_modalidad', 'vencimiento_credencial', 'archivo_responsabilidad')
-        }),
-        ('Suspensiones', {
-            'classes': ('collapse',), # Esto hace que la sección inicie colapsada
-            'fields': ('motivo_suspension', 'fecha_suspension', 'suspension_indefinida', 'fin_suspension')
-        }),
-    )
-
-    inlines = [DocumentoInline, ArmaInline]
-    
-    # Método para mostrar la edad en la lista (wrapper del modelo)
-    @admin.display(description='Edad', ordering='fecha_nacimiento')
-    def get_edad_display(self, obj):
-        return obj.get_edad()
-
-    # Opcional: Para mostrar el link al usuario de Django asociado
-    @admin.display(description='Usuario Sistema')
-    def email_user_link(self, obj):
-        return obj.user.email if obj.user else "-"
-
-# --- OTROS REGISTROS ---
+    def full_name(self, obj):
+        return f"{obj.apellido_paterno} {obj.apellido_materno or ''}, {obj.first_name}"
+    full_name.short_description = 'Nombre Completo'
 
 @admin.register(Arma)
 class ArmaAdmin(admin.ModelAdmin):
-    list_display = ('marca', 'modelo', 'calibre', 'serie', 'deportista', 'tipo')
-    search_fields = ('serie', 'marca', 'deportista__apellido_paterno', 'deportista__ci')
-    list_filter = ('tipo', 'es_aire_comprimido')
+    list_display = ('marca', 'modelo', 'calibre', 'matricula', 'deportista')
+    search_fields = ('matricula', 'deportista__first_name', 'deportista__apellido_paterno', 'marca')
+    list_filter = ('calibre', 'tipo')
+    autocomplete_fields = ['deportista']
+
+@admin.register(DocumentoDeportista)
+class DocumentoDeportistaAdmin(admin.ModelAdmin):
+    list_display = ('deportista', 'tipo', 'fecha_subida', 'archivo')
+    list_filter = ('tipo', 'fecha_subida')
+    search_fields = ('deportista__first_name', 'deportista__ci')
+
 @admin.register(PrestamoArma)
 class PrestamoArmaAdmin(admin.ModelAdmin):
-    list_display = ('arma', 'competencia', 'deportista_propietario', 'deportista_receptor', 'fecha_prestamo')
-    list_filter = ('fecha_prestamo', 'competencia')
-    search_fields = ('arma__serie', 'deportista_receptor__apellido_paterno')
+    list_display = ('arma', 'deportista_receptor', 'fecha_prestamo', 'fecha_devolucion', 'estado')
+    list_filter = ('estado', 'fecha_prestamo')
+    search_fields = ('arma__matricula', 'deportista_receptor__first_name')
+    autocomplete_fields = ['arma', 'deportista_receptor']

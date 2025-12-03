@@ -1,11 +1,9 @@
 /* eslint-disable */
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { UserPlus, User, Mail, Lock, ArrowRight, CheckCircle, Loader2, Shield } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { UserPlus, User, Mail, Lock, ArrowRight, CheckCircle, Loader2 } from 'lucide-react';
 import api from '../config/api';
-// Usa tu logo o el ícono por defecto
-import logo from '../assets/logo.svg';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -26,7 +24,6 @@ const Register = () => {
 
     setLoading(true);
     try {
-      // Ajusta el endpoint según tu backend real
       await api.post('/users/register/', formData);
       navigate('/login');
     } catch (err) {
@@ -37,7 +34,7 @@ const Register = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-white font-sans overflow-hidden">
+    <div className="flex min-h-screen bg-white dark:bg-slate-950 font-sans overflow-hidden transition-colors duration-300">
       
       {/* SECCIÓN IZQUIERDA (Visual) */}
       <motion.div 
@@ -57,63 +54,52 @@ const Register = () => {
           <p className="text-slate-400 text-lg leading-relaxed">
             Crea tu cuenta para gestionar tus inscripciones, ver tu historial de tiro y recibir certificaciones oficiales.
           </p>
-          
-          <div className="mt-12 space-y-4 text-left">
-            <div className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-2xl border border-slate-700">
-              <CheckCircle className="text-emerald-500 shrink-0" />
-              <span className="text-slate-300 text-sm">Historial de puntajes y ranking nacional</span>
-            </div>
-            <div className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-2xl border border-slate-700">
-              <CheckCircle className="text-emerald-500 shrink-0" />
-              <span className="text-slate-300 text-sm">Inscripciones rápidas a competencias</span>
-            </div>
-          </div>
         </div>
       </motion.div>
 
       {/* SECCIÓN DERECHA (Formulario) */}
-      <div className="w-full lg:w-7/12 flex items-center justify-center p-8 bg-slate-50">
+      <div className="w-full lg:w-7/12 flex items-center justify-center p-8 bg-slate-50 dark:bg-slate-950">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-xl bg-white p-10 rounded-3xl shadow-xl shadow-slate-200/60 border border-white"
+          className="w-full max-w-xl bg-white dark:bg-slate-900 p-10 rounded-3xl shadow-xl shadow-slate-200/60 dark:shadow-none border border-slate-100 dark:border-slate-800"
         >
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-slate-900">Crear Cuenta</h2>
-            <p className="text-slate-500 mt-2">Completa tus datos personales</p>
+            <h2 className="text-3xl font-bold text-slate-900 dark:text-white">Crear Cuenta</h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-2">Completa tus datos personales</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Nombre</label>
-                <input type="text" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none transition-all" placeholder="Juan" required 
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 ml-1">Nombre</label>
+                <input type="text" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-slate-900 dark:text-white" placeholder="Juan" required 
                   onChange={e => setFormData({...formData, first_name: e.target.value})}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Apellido</label>
-                <input type="text" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none transition-all" placeholder="Pérez" required 
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 ml-1">Apellido</label>
+                <input type="text" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-slate-900 dark:text-white" placeholder="Pérez" required 
                   onChange={e => setFormData({...formData, last_name: e.target.value})}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Correo Electrónico</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 ml-1">Correo Electrónico</label>
               <div className="relative">
                 <Mail className="absolute left-4 top-3.5 text-slate-400" size={20} />
-                <input type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none transition-all" placeholder="juan@ejemplo.com" required 
+                <input type="email" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-slate-900 dark:text-white" placeholder="juan@ejemplo.com" required 
                   onChange={e => setFormData({...formData, email: e.target.value})}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Usuario</label>
+              <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 ml-1">Usuario</label>
               <div className="relative">
                 <User className="absolute left-4 top-3.5 text-slate-400" size={20} />
-                <input type="text" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none transition-all" placeholder="juan.perez" required 
+                <input type="text" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-slate-900 dark:text-white" placeholder="juan.perez" required 
                   onChange={e => setFormData({...formData, username: e.target.value})}
                 />
               </div>
@@ -121,38 +107,40 @@ const Register = () => {
 
             <div className="grid grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Contraseña</label>
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 ml-1">Contraseña</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-3.5 text-slate-400" size={20} />
-                  <input type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none transition-all" placeholder="••••••" required 
+                  <input type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-slate-900 dark:text-white" placeholder="••••••" required 
                     onChange={e => setFormData({...formData, password: e.target.value})}
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase mb-2 ml-1">Confirmar</label>
+                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-2 ml-1">Confirmar</label>
                 <div className="relative">
                   <Lock className="absolute left-4 top-3.5 text-slate-400" size={20} />
-                  <input type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 outline-none transition-all" placeholder="••••••" required 
+                  <input type="password" className="w-full pl-12 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-slate-900 dark:text-white" placeholder="••••••" required 
                     onChange={e => setFormData({...formData, confirmPassword: e.target.value})}
                   />
                 </div>
               </div>
             </div>
 
-            {error && (
-              <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 bg-red-500 rounded-full"/> {error}
-              </p>
-            )}
+            <AnimatePresence>
+              {error && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-100 dark:border-red-900/30 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 bg-red-500 rounded-full"/> {error}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <button type="submit" disabled={loading} className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 transition-all active:scale-95 flex justify-center gap-2 disabled:opacity-70">
               {loading ? <Loader2 className="animate-spin" /> : <>Registrarme <ArrowRight size={20} /></>}
             </button>
           </form>
 
-          <p className="text-center mt-8 text-slate-500 text-sm">
-            ¿Ya tienes cuenta? <Link to="/login" className="text-blue-600 font-bold hover:underline">Inicia Sesión</Link>
+          <p className="text-center mt-8 text-slate-500 dark:text-slate-400 text-sm">
+            ¿Ya tienes cuenta? <Link to="/login" className="text-blue-600 dark:text-blue-400 font-bold hover:underline">Inicia Sesión</Link>
           </p>
         </motion.div>
       </div>

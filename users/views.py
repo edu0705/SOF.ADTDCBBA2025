@@ -91,12 +91,10 @@ class UserInfoView(APIView):
 
     def get(self, request):
         user = request.user
-        # Construimos la respuesta con los roles (groups)
-        roles = list(user.groups.values_list('name', flat=True))
         
-        # Agregamos rol del modelo personalizado si existe
-        if hasattr(user, 'role') and user.role:
-             roles.append(user.get_role_display())
+        # Obtenemos el rol "técnico" (código) y el "humano" (label)
+        role_code = user.role
+        role_label = user.get_role_display()
 
         return Response({
             'id': user.id,
@@ -104,12 +102,12 @@ class UserInfoView(APIView):
             'email': user.email,
             'first_name': user.first_name,
             'last_name': user.last_name,
-            'groups': roles, # El frontend usa esto para redirigir
+            'role': role_code,       # Para lógica del Frontend (if role === 'ADMIN')
+            'role_display': role_label, # Para mostrar en pantalla
+            'is_staff': user.is_staff,
             'is_superuser': user.is_superuser,
-            'force_password_change': False # Puedes agregar lógica aquí
+            'permissions': list(user.get_all_permissions()), # Útil para control granular
         })
-# ... (tus imports anteriores)
-
 class UserNotificationsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 

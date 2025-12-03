@@ -1,55 +1,76 @@
-/* eslint-disable */
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { motion } from 'framer-motion';
-import { Shield, Users, MapPin, Search } from 'lucide-react';
-import api from '../config/api';
+import React, { useState, useEffect } from 'react';
+import clubService from '../services/clubService';
+import { FaShieldAlt, FaSearch, FaMapMarkerAlt, FaUserTie, FaCalendarAlt } from 'react-icons/fa';
 
 const ManageClubs = () => {
-  const { data: clubs = [], isLoading } = useQuery({
-    queryKey: ['clubs'],
-    queryFn: async () => (await api.get('/clubs/')).data // Asegúrate de tener esta ruta en backend
-  });
+  const [clubs, setClubs] = useState([]);
+  const [filteredClubs, setFilteredClubs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    const fetchClubs = async () => {
+      try {
+        // El servicio ya devuelve el Array [ ... ], no el objeto axios
+        const data = await clubService.getClubs();
+        const safeData = Array.isArray(data) ? data : [];
+        setClubs(safeData);
+        setFilteredClubs(safeData);
+      } catch (error) {
+        console.error("Error cargando clubes:", error);
+        setClubs([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchClubs();
+  }, []);
+
+  useEffect(() => {
+    if (searchTerm) {
+      const term = searchTerm.toLowerCase();
+      setFilteredClubs(clubs.filter(c => 
+        (c.name && c.name.toLowerCase().includes(term)) ||
+        (c.president_name && c.president_name.toLowerCase().includes(term))
+      ));
+    } else {
+      setFilteredClubs(clubs);
+    }
+  }, [searchTerm, clubs]);
+
+  if (loading) return <div className="text-center p-10">Cargando...</div>;
 
   return (
-    <div className="space-y-8 pb-10">
-      <div className="flex flex-col md:flex-row justify-between items-end gap-4">
+    <div className="container-fluid py-4 fade-in">
+      <div className="d-flex align-items-center mb-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Clubes Afiliados</h1>
-          <p className="text-slate-500 mt-1">Asociaciones deportivas registradas.</p>
+            <h2 className="fw-bold text-primary mb-0">Clubes Afiliados</h2>
+            <p className="text-muted small mb-0">Directorio de clubes.</p>
         </div>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-          <input type="text" placeholder="Buscar club..." className="pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none w-64 shadow-sm" />
+      </div>
+      
+      {/* Buscador */}
+      <div className="card-modern border-0 shadow-sm p-3 mb-4 bg-white">
+        <div className="input-group">
+            <span className="input-group-text bg-light border-end-0"><FaSearch className="text-muted"/></span>
+            <input type="text" className="form-control border-start-0 bg-light shadow-none" placeholder="Buscar..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}/>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {isLoading ? <p className="col-span-3 text-center text-slate-400 py-10">Cargando...</p> : clubs.map((club, i) => (
-          <motion.div key={club.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition-all group relative overflow-hidden">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 border border-blue-100 shadow-sm">
-                {club.logo ? <img src={club.logo} className="w-full h-full object-cover rounded-2xl" /> : <Shield size={32} />}
-              </div>
-              <div>
-                <h3 className="font-bold text-lg text-slate-900 leading-tight">{club.name}</h3>
-                <span className="text-xs font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-100 uppercase">{club.sigla || 'S/N'}</span>
-              </div>
+      <div className="row g-4">
+        {filteredClubs.map(club => (
+            <div key={club.id} className="col-md-6 col-xl-4">
+                <div className="card-modern h-100 border-0 shadow-hover p-4">
+                    <div className="d-flex align-items-start mb-3">
+                        <div className="bg-light rounded-circle p-3 me-3 text-primary"><FaShieldAlt size={28}/></div>
+                        <div><h5 className="fw-bold text-dark mb-1">{club.name}</h5></div>
+                    </div>
+                    <div className="text-muted small">
+                        <div className="mb-2"><FaUserTie className="me-2"/> {club.president_name || 'S/N'}</div>
+                        <div><FaMapMarkerAlt className="me-2"/> {club.address || 'S/N'}</div>
+                    </div>
+                </div>
             </div>
-            
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-50">
-              <div className="text-center p-3 bg-slate-50 rounded-xl">
-                <Users size={20} className="mx-auto text-slate-400 mb-1" />
-                <p className="text-xs text-slate-500 font-medium">Miembros</p>
-                <p className="text-lg font-bold text-slate-800">{club.num_miembros || 0}</p>
-              </div>
-              <div className="text-center p-3 bg-slate-50 rounded-xl">
-                <MapPin size={20} className="mx-auto text-slate-400 mb-1" />
-                <p className="text-xs text-slate-500 font-medium">Ubicación</p>
-                <p className="text-sm font-bold text-slate-800 truncate">{club.ciudad || 'CBA'}</p>
-              </div>
-            </div>
-          </motion.div>
         ))}
       </div>
     </div>

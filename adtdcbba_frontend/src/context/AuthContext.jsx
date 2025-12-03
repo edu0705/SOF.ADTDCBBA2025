@@ -7,7 +7,7 @@ import React, {
     useCallback 
 } from 'react';
 import authService from '../services/authService';
-import api from '../config/api'; 
+import { api } from '../config/api';
 
 const AuthContext = createContext();
 
@@ -19,40 +19,47 @@ export const AuthProvider = ({ children }) => {
 
     /**
      * checkAuth: Función central de seguridad.
-     * 1. Obtiene el token CSRF (Cookie) del backend.
-     * 2. Verifica si la sesión de usuario es válida.
+     * 1. Obtiene el token CSRF del backend (necesario para cookies HttpOnly).
+     * 2. Verifica si la sesión es válida llamando a /users/me/.
+     * 3. Si el token expiró, el interceptor de api.js intentará renovarlo automáticamente antes de fallar.
      */
     const checkAuth = useCallback(async () => {
         try {
-            // PASO 1: Obtener Cookie CSRF (Vital para seguridad contra ataques)
+            // PASO 1: Obtener Cookie CSRF (Vital para seguridad)
             await api.get('/auth/csrf/');
 
-            // PASO 2: Intentar obtener el usuario actual
+            // PASO 2: Obtener usuario. Si falla con 401, el interceptor ya intentó refresh.
             const userData = await authService.getCurrentUser();
             
-            // Si llegamos aquí, el usuario está autenticado
+            // Si llegamos aquí, todo está en orden
             setIsLoggedIn(true);
             setUser(userData);
-            setUserRoles(userData.groups || []); 
-        } catch { 
-            // CORRECCIÓN: Eliminamos "(error)" porque no lo usamos.
-            // Si falla (401 Unauthorized o Error de Red), simplemente asumimos usuario anónimo.
+            setUserRoles(userData.groups || []); // O userData.role si usas el código directo
+        } catch (error) { 
+            // Si es un error 401 (No autorizado), es normal (usuario no logueado o sesión caducada).
+            // Si es otro error (500, Network Error), lo logueamos para depuración.
+            if (error.response && error.response.status !== 401) {
+                console.error("Advertencia: Error verificando sesión:", error);
+            }
+
+            // Limpiamos el estado
             setIsLoggedIn(false);
             setUser(null);
             setUserRoles([]);
         } finally {
+            // IMPORTANTE: Desbloquear la UI independientemente del resultado
             setLoading(false);
         }
     }, []);
 
-    // Ejecutar checkAuth al cargar la aplicación
+    // Ejecutar checkAuth al montar la app
     useEffect(() => {
         checkAuth();
     }, [checkAuth]);
 
     const login = useCallback(async (username, password) => {
         await authService.login(username, password);
-        await checkAuth(); // Actualizamos el estado global después del login
+        await checkAuth(); // Refrescamos estado global tras login exitoso
         return true;
     }, [checkAuth]);
 
@@ -60,13 +67,13 @@ export const AuthProvider = ({ children }) => {
         try {
             await authService.logout(); 
         } catch (error) {
-            // Aquí SI usamos la variable error para loguear, así que se deja.
             console.error("Error al cerrar sesión en servidor", error);
         } finally {
-            // Limpiamos el estado local SIEMPRE, incluso si falla el backend
+            // Limpiamos estado local SIEMPRE, aunque falle el backend
             setIsLoggedIn(false);
             setUser(null);
             setUserRoles([]);
+            // Opcional: window.location.reload() para limpiar memoria de JS
         }
     }, []);
 
@@ -75,7 +82,6 @@ export const AuthProvider = ({ children }) => {
         [userRoles] 
     );
 
-    // Memorizamos el valor del contexto para evitar re-renders innecesarios
     const value = useMemo(
         () => ({
             isLoggedIn,

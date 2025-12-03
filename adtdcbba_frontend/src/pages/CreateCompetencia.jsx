@@ -1,111 +1,164 @@
-/* eslint-disable */
-import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Calendar, MapPin, Save, ArrowLeft, Loader2, Target, DollarSign } from 'lucide-react';
 import competenciaService from '../services/competenciaService';
+import { FaTrophy, FaCalendarAlt, FaMapMarkerAlt, FaSave, FaArrowLeft, FaMoneyBillWave } from 'react-icons/fa';
 
 const CreateCompetencia = () => {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  
-  const [form, setForm] = useState({ 
-    name: '', 
-    start_date: '', 
-    poligono: '', 
-    status: 'Abierta',
-    costo_inscripcion_base: 0
+  const [loading, setLoading] = useState(false);
+  const [poligonos, setPoligonos] = useState([]);
+
+  const [formData, setFormData] = useState({
+    name: '', description: '', start_date: '', end_date: '',
+    hora_competencia: '08:00', poligono: '', type: 'Departamental',
+    status: 'Próxima', costo_inscripcion_base: '0', costo_limite_global: '',
+    numero_convocatoria: '', categorias: [], jueces: []
   });
 
-  // 1. Cargar Polígonos desde la BD
-  const { data: poligonos = [], isLoading: loadingPoly } = useQuery({
-    queryKey: ['poligonos'],
-    queryFn: competenciaService.getPoligonos
-  });
+  useEffect(() => {
+    const loadAuxData = async () => {
+      try {
+        const res = await competenciaService.getPoligonos();
+        setPoligonos(Array.isArray(res) ? res : []);
+      } catch (err) {
+        console.error("Error cargando poligonos", err);
+      }
+    };
+    loadAuxData();
+  }, []);
 
-  // 2. Mutación de guardado
-  const crearCompetencia = useMutation({
-    mutationFn: competenciaService.create,
-    onSuccess: () => {
-      queryClient.invalidateQueries(['competencias']);
-      navigate('/admin/competencias');
-    },
-    onError: () => alert("Error al crear la competencia. Verifique los datos.")
-  });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    crearCompetencia.mutate(form);
+    setLoading(true);
+    try {
+      await competenciaService.create(formData);
+      navigate('/admin/competencias');
+    } catch (err) {
+      console.error("Error creating:", err);
+      alert("Error al crear competencia.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="max-w-3xl mx-auto pb-10">
-      <motion.button 
-        whileHover={{ x: -5 }}
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-6 font-medium"
-      >
-        <ArrowLeft size={18} /> Volver
-      </motion.button>
-
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-3xl shadow-xl border border-slate-100 p-8">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="p-3 bg-blue-100 text-blue-600 rounded-xl"><Target size={28} /></div>
-          <div>
-            <h2 className="text-2xl font-bold text-slate-800">Nueva Convocatoria</h2>
-            <p className="text-slate-500 text-sm">Configura el evento oficial.</p>
-          </div>
+    <div className="max-w-6xl mx-auto py-6 fade-in space-y-6">
+      <div className="flex items-center mb-2">
+        <button onClick={() => navigate(-1)} className="p-3 bg-white dark:bg-slate-800 rounded-full shadow-sm mr-4 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-colors">
+            <FaArrowLeft/>
+        </button>
+        <div>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Nueva Competencia</h2>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">Configure los parámetros del evento.</p>
         </div>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 ml-1">Nombre del Evento</label>
-            <input required type="text" className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none" 
-              value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Ej. Campeonato Nacional Apertura" />
-          </div>
+      <form onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* COLUMNA IZQUIERDA */}
+            <div className="lg:col-span-2 space-y-6">
+                <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
+                        <FaTrophy className="text-blue-500"/>
+                        <h6 className="font-bold text-slate-800 dark:text-slate-200 m-0">Información del Evento</h6>
+                    </div>
+                    <div className="p-6 space-y-4">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Nombre del Evento *</label>
+                            <input name="name" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none text-slate-800 dark:text-white" placeholder="Ej: 3ra Fecha Departamental" onChange={handleChange} required />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Tipo</label>
+                                <select name="type" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500/20 outline-none text-slate-800 dark:text-white" onChange={handleChange}>
+                                    <option value="Departamental">Departamental</option>
+                                    <option value="Nacional">Nacional</option>
+                                    <option value="Interno">Interno</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Nro. Convocatoria</label>
+                                <input name="numero_convocatoria" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-slate-800 dark:text-white" onChange={handleChange} />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Descripción</label>
+                            <textarea name="description" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-slate-800 dark:text-white h-24 resize-none" onChange={handleChange}></textarea>
+                        </div>
+                    </div>
+                </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="text-sm font-bold text-slate-700 ml-1">Fecha de Inicio</label>
-              <div className="relative">
-                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <input required type="date" className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none text-slate-600" 
-                  value={form.start_date} onChange={e => setForm({...form, start_date: e.target.value})} />
-              </div>
+                <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
+                        <FaMoneyBillWave className="text-emerald-500"/>
+                        <h6 className="font-bold text-slate-800 dark:text-slate-200 m-0">Costos y Reglas</h6>
+                    </div>
+                    <div className="p-6 space-y-4">
+                        <div className="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-xl border border-emerald-100 dark:border-emerald-900/30 text-emerald-800 dark:text-emerald-200 text-sm mb-4">
+                            Defina los costos base. Si establece un <strong>Costo Máximo Global</strong>, el sistema ajustará automáticamente el total.
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Costo Inscripción Base (Bs)</label>
+                                <input type="number" name="costo_inscripcion_base" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none font-bold text-slate-800 dark:text-white" defaultValue="0" onChange={handleChange} />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase mb-1.5">Costo Máximo Global (Bs)</label>
+                                <input type="number" name="costo_limite_global" className="w-full px-4 py-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl outline-none font-bold text-emerald-700 dark:text-emerald-300 placeholder-emerald-700/50" placeholder="Opcional (Ej: 100)" onChange={handleChange} />
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-bold text-slate-700 ml-1">Sede / Polígono</label>
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <select required className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none text-slate-600 appearance-none" 
-                  value={form.poligono} onChange={e => setForm({...form, poligono: e.target.value})}>
-                  <option value="">Seleccionar Sede...</option>
-                  {poligonos.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              </div>
-              {loadingPoly && <p className="text-xs text-blue-500 ml-1">Cargando sedes...</p>}
-            </div>
-          </div>
+            {/* COLUMNA DERECHA */}
+            <div className="space-y-6">
+                <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
+                        <FaCalendarAlt className="text-amber-500"/>
+                        <h6 className="font-bold text-slate-800 dark:text-slate-200 m-0">Agenda</h6>
+                    </div>
+                    <div className="p-6 space-y-4">
+                        <div>
+                            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Fecha Inicio *</label>
+                            <input type="date" name="start_date" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-slate-800 dark:text-white" onChange={handleChange} required />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Fecha Fin *</label>
+                            <input type="date" name="end_date" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-slate-800 dark:text-white" onChange={handleChange} required />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Hora Inicio</label>
+                            <input type="time" name="hora_competencia" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-slate-800 dark:text-white" defaultValue="08:00" onChange={handleChange} />
+                        </div>
+                    </div>
+                </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-bold text-slate-700 ml-1">Costo de Inscripción (Base)</label>
-            <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-              <input type="number" className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-blue-500 outline-none" 
-                value={form.costo_inscripcion_base} onChange={e => setForm({...form, costo_inscripcion_base: e.target.value})} placeholder="0.00" />
-            </div>
-          </div>
+                <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                    <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center gap-2">
+                        <FaMapMarkerAlt className="text-red-500"/>
+                        <h6 className="font-bold text-slate-800 dark:text-slate-200 m-0">Ubicación</h6>
+                    </div>
+                    <div className="p-6">
+                        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5">Polígono Oficial</label>
+                        <select name="poligono" className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none text-slate-800 dark:text-white" onChange={handleChange} required>
+                            <option value="">-- Seleccione --</option>
+                            {poligonos.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                        </select>
+                    </div>
+                </div>
 
-          <div className="pt-6 border-t border-slate-100 flex gap-4">
-            <button type="button" onClick={() => navigate(-1)} className="px-6 py-3.5 border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors">Cancelar</button>
-            <button type="submit" disabled={crearCompetencia.isPending} className="flex-1 px-6 py-3.5 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 shadow-xl transition-all active:scale-95 flex justify-center gap-2">
-              {crearCompetencia.isPending ? <Loader2 className="animate-spin" /> : <><Save size={20} /> Publicar Convocatoria</>}
-            </button>
-          </div>
-        </form>
-      </motion.div>
+                <button type="submit" className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all active:scale-95 flex items-center justify-center gap-2" disabled={loading}>
+                    {loading ? 'Guardando...' : <><FaSave/> Crear Competencia</>}
+                </button>
+            </div>
+        </div>
+      </form>
     </div>
   );
 };

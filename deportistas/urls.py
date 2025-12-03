@@ -1,16 +1,16 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import DeportistaViewSet, ArmaViewSet
+from .views import DeportistaViewSet, ArmaViewSet, DocumentoDeportistaViewSet, PrestamoArmaViewSet
 
-# Creamos un router para generar las URLs automáticamente
 router = DefaultRouter()
 
-# 1. Ruta: /api/deportistas/ -> Lista de atletas
-router.register(r'', DeportistaViewSet, basename='deportista')
-
-# 2. Ruta: /api/deportistas/armas/ -> Lista de armas (Ojo al prefijo 'armas')
-# Esto permite que ManageArmas.jsx encuentre los datos en la URL correcta
+# IMPORTANTE: Registrar rutas específicas PRIMERO
 router.register(r'armas', ArmaViewSet, basename='arma')
+router.register(r'documentos', DocumentoDeportistaViewSet, basename='documento')
+router.register(r'prestamos', PrestamoArmaViewSet, basename='prestamo')
+
+# Registrar la ruta genérica AL FINAL para evitar conflictos
+router.register(r'', DeportistaViewSet, basename='deportista')
 
 urlpatterns = [
     path('', include(router.urls)),

@@ -1,32 +1,42 @@
-import api from '../config/api'; // Importamos la instancia segura
-
-// Las armas se gestionan bajo el namespace de deportistas en el backend
-// Ruta base: /api/deportistas/armas/
-
-const getAllArmas = () => api.get('/deportistas/armas/');
-
-const createArma = (data) => api.post('/deportistas/armas/', data, {
-    headers: { 'Content-Type': 'multipart/form-data' } // Necesario para subir fotos si las hubiera
-});
-
-const getArmaById = (id) => api.get(`/deportistas/armas/${id}/`);
-
-const updateArma = (id, data) => api.patch(`/deportistas/armas/${id}/`, data, {
-    headers: { 'Content-Type': 'multipart/form-data' }
-});
-
-const deleteArma = (id) => api.delete(`/deportistas/armas/${id}/`);
-
-// Búsqueda específica (útil para autocompletado)
-const searchArmas = (query) => api.get(`/deportistas/armas/?search=${query}`);
+import api from '../config/api';
 
 const armaService = {
-    getAllArmas,
-    createArma,
-    getArmaById,
-    updateArma,
-    deleteArma,
-    searchArmas
+    getArmas: async () => {
+        try {
+            // Ruta correcta verificada en urls.py: /api/deportistas/armas/
+            const response = await api.get('/deportistas/armas/');
+            
+            if (!response.data) return [];
+            
+            // Si viene paginado
+            if (response.data.results && Array.isArray(response.data.results)) {
+                return response.data.results;
+            } 
+            // Si viene lista plana
+            if (Array.isArray(response.data)) {
+                return response.data;
+            }
+            return [];
+        } catch (error) {
+            console.error("Error fetching armas:", error);
+            return [];
+        }
+    },
+
+    createArma: async (data) => {
+        const response = await api.post('/deportistas/armas/', data);
+        return response.data;
+    },
+
+    updateArma: async (id, data) => {
+        const response = await api.patch(`/deportistas/armas/${id}/`, data);
+        return response.data;
+    },
+
+    deleteArma: async (id) => {
+        const response = await api.delete(`/deportistas/armas/${id}/`);
+        return response.data;
+    }
 };
 
 export default armaService;

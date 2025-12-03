@@ -6,29 +6,37 @@ class User(AbstractUser):
         ADMIN = 'ADMIN', 'Administrador'
         JUEZ = 'JUEZ', 'Juez'
         DEPORTISTA = 'DEPORTISTA', 'Deportista'
-        CLUB = 'CLUB', 'Representante de Club'
+        CLUB = 'CLUB', 'Delegado de Club'
+        TESORERO = 'TESORERO', 'Tesorero'
+        REAFUC = 'REAFUC', 'Encargado REAFUC'
+        POLIGONO = 'POLIGONO', 'Encargado Polígono'
 
     role = models.CharField(max_length=20, choices=Roles.choices, default=Roles.DEPORTISTA)
     ci = models.CharField("Cédula de Identidad", max_length=20, blank=True, null=True)
     phone = models.CharField("Teléfono", max_length=20, blank=True, null=True)
     
-    # Relación con Club
-    club = models.ForeignKey('clubs.Club', on_delete=models.SET_NULL, null=True, blank=True, related_name='miembros')
+    # Relación con Club (Para Delegados)
+    club = models.ForeignKey('clubs.Club', on_delete=models.SET_NULL, null=True, blank=True, related_name='encargados')
 
     def save(self, *args, **kwargs):
         """
-        Lógica automática de permisos basada en el Rol.
+        Matriz de Permisos Automática:
+        - Todos EXCEPTO Deportista entran al Panel de Gestión (is_staff=True).
         """
-        # Si es Admin o Juez, DEBE tener acceso al panel (is_staff=True)
-        if self.role in [self.Roles.ADMIN, self.Roles.JUEZ]:
+        if self.is_superuser:
             self.is_staff = True
-        
-        # Si es Deportista o Club, NO debería entrar al panel admin (salvo que sea superuser)
-        elif not self.is_superuser:
+            self.role = self.Roles.ADMIN 
+        # Roles de Staff (Acceso al Admin Panel)
+        elif self.role in [
+            self.Roles.ADMIN, self.Roles.JUEZ, self.Roles.CLUB, 
+            self.Roles.TESORERO, self.Roles.REAFUC, self.Roles.POLIGONO
+        ]:
+            self.is_staff = True
+        else:
+            # Deportistas (Acceso solo al Portal Público)
             self.is_staff = False
             
         super().save(*args, **kwargs)
 
     def __str__(self):
-        role_label = self.get_role_display()
-        return f"{self.username} | {role_label}"
+        return f"{self.username} ({self.get_role_display()})"

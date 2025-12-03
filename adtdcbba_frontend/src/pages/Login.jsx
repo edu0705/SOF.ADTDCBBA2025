@@ -30,7 +30,8 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-white font-sans overflow-hidden">
+    <div className="flex min-h-screen w-full bg-white dark:bg-slate-950 font-sans overflow-hidden transition-colors duration-300">
+      {/* Panel Izquierdo (Imagen/Gradiente) */}
       <motion.div 
         initial={{ opacity: 0, x: -50 }} 
         animate={{ opacity: 1, x: 0 }} 
@@ -55,34 +56,35 @@ const Login = () => {
             Gestión Deportiva <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">Profesional</span>
           </h1>
           <p className="text-slate-400 text-lg leading-relaxed">
-            Plataforma integral para la administración de competencias de tiro, control de puntajes en tiempo real y estadísticas de alto rendimiento.
+            Plataforma integral para la administración de competencias de tiro, control de puntajes en tiempo real y estadísticas.
           </p>
         </div>
       </motion.div>
 
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50/50">
+      {/* Panel Derecho (Formulario) */}
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-slate-50/50 dark:bg-slate-950">
         <motion.div 
           initial={{ opacity: 0, y: 30 }} 
           animate={{ opacity: 1, y: 0 }} 
           transition={{ delay: 0.2, duration: 0.6 }} 
-          className="w-full max-w-md bg-white p-10 rounded-3xl shadow-xl shadow-slate-200/50 border border-white"
+          className="w-full max-w-md bg-white dark:bg-slate-900 p-10 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-white dark:border-slate-800 transition-colors duration-300"
         >
           <div className="text-center mb-10">
-            <img src={logo} alt="ADT Logo" className="h-12 mx-auto mb-6 opacity-90" />
-            <h2 className="text-3xl font-bold text-slate-800 tracking-tight">Bienvenido</h2>
-            <p className="text-slate-500 mt-2 text-sm">Ingresa tus credenciales institucionales para acceder.</p>
+            <img src={logo} alt="ADT Logo" className="h-12 mx-auto mb-6 opacity-90 dark:opacity-100" />
+            <h2 className="text-3xl font-bold text-slate-800 dark:text-white tracking-tight">Bienvenido</h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm">Ingresa tus credenciales institucionales.</p>
           </div>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-5">
               <div className="group">
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 ml-1">Usuario</label>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 ml-1">Usuario</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
                     <User size={20} />
                   </div>
                   <input
                     type="text"
-                    className="block w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                    className="block w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
                     placeholder="ej. admin"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
@@ -91,14 +93,14 @@ const Login = () => {
                 </div>
               </div>
               <div className="group">
-                <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 ml-1">Contraseña</label>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 ml-1">Contraseña</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
                     <Lock size={20} />
                   </div>
                   <input
                     type="password"
-                    className="block w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
+                    className="block w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-300"
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -113,7 +115,7 @@ const Login = () => {
                   initial={{ height: 0, opacity: 0 }} 
                   animate={{ height: 'auto', opacity: 1 }} 
                   exit={{ height: 0, opacity: 0 }} 
-                  className="bg-red-50 text-red-600 p-3 rounded-xl text-sm flex items-center gap-3 border border-red-100"
+                  className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-3 rounded-xl text-sm flex items-center gap-3 border border-red-100 dark:border-red-900/30"
                 >
                   <div className="w-2 h-2 bg-red-500 rounded-full shrink-0" />
                   {error}
@@ -134,9 +136,6 @@ const Login = () => {
               )}
             </motion.button>
           </form>
-          <p className="text-center text-xs text-slate-400 mt-8">
-            &copy; 2025 ADTCBBA System. Todos los derechos reservados.
-          </p>
         </motion.div>
       </div>
     </div>
