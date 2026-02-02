@@ -1,0 +1,11 @@
+[tool.black]
+line-length = 88
+exclude = '''
+/(
+  \.git
+  | \.venv
+  | pgdata
+  | redisdata
+  | node_modules
+)/
+'''

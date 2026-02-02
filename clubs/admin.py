@@ -3,6 +3,7 @@ from .models import Club
 
 @admin.register(Club)
 class ClubAdmin(admin.ModelAdmin):
-    list_display = ('name', 'siglas', 'president_name', 'fecha_fundacion', 'ciudad')
-    search_fields = ('name', 'siglas', 'president_name')
+    # Campos realmente presentes en clubs.models: name, sigla, ciudad, presidente, logo, user
+    list_display = ('name', 'sigla', 'presidente', 'ciudad', 'user')
+    search_fields = ('name', 'sigla', 'presidente')
     list_filter = ('ciudad',)

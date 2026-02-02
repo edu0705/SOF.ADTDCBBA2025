@@ -48,6 +48,25 @@ class CalculadoraPuntajes:
             logger.error(f"Error de conversión Decimal con valor: {valor}")
             return Decimal('0.0')
 
+    @staticmethod
+    def validar_puntaje(valor: Any) -> bool:
+        """
+        Valida que el puntaje sea numérico y esté en rango [0,100].
+        Acepta int, float, Decimal y strings numéricas.
+        """
+        try:
+            d = Decimal(str(valor))
+        except (InvalidOperation, ValueError, TypeError):
+            return False
+        # No aceptamos valores NaN/Inf (Decimal no produce NaN para str, pero por seguridad)
+        try:
+            # Comparaciones seguras con Decimal
+            if d < 0 or d > 100:
+                return False
+        except Exception:
+            return False
+        return True
+
     @classmethod
     def calcular_total_competencia(cls, series: List[Dict[str, Any]]) -> Dict[str, Any]:
         total_puntos = Decimal('0.0')
