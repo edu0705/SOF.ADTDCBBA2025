@@ -1,0 +1,11 @@
+repos:
+- repo: https://github.com/psf/black
+  rev: 26.1.0
+  hooks:
+    - id: black
+      args: ["--exclude", "pgdata|redisdata|.venv"]
+- repo: https://github.com/charliermarsh/ruff-pre-commit
+  rev: v0.14.14
+  hooks:
+    - id: ruff
+      args: ["--fix", "--exclude", "pgdata,redisdata,.venv"]
