@@ -177,6 +177,9 @@ class ReportViewSet(viewsets.ViewSet):
             return Response(data)
         except ValueError: return Response({"detail": "Parámetros inválidos."}, status=400)
 
+import logging
+logger = logging.getLogger(__name__)
+
 class ScoreSubmissionAPIView(APIView):
     permission_classes = [IsJuezOrAdmin]
     def post(self, request, *args, **kwargs):
@@ -185,9 +188,9 @@ class ScoreSubmissionAPIView(APIView):
             return Response(ResultadoSerializer(resultado).data, status=200)
         except ValidationError as e:
             return Response({"detail": e.messages}, status=400)
-        except Exception as e:
-            print(f"Error procesando puntajes: {e}")
-            return Response({"detail": "Error interno.", "error": str(e)}, status=500)
+        except Exception:
+            logger.exception("Error procesando puntajes")
+            return Response({"detail": "Error interno. Contacte al administrador."}, status=500)
 
 class InscripcionCreateAPIView(generics.CreateAPIView): 
     queryset = Inscripcion.objects.all()
