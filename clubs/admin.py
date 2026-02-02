@@ -1,4 +1,3 @@
-cat > clubs/admin.py <<'PY'
 from django.contrib import admin
 from .models import Club
 
@@ -8,4 +7,3 @@ class ClubAdmin(admin.ModelAdmin):
     list_display = ('name', 'sigla', 'presidente', 'ciudad', 'user')
     search_fields = ('name', 'sigla', 'presidente')
     list_filter = ('ciudad',)
-PY

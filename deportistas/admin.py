@@ -1,4 +1,3 @@
-cat > deportistas/admin.py <<'PY'
 from django.contrib import admin
 from .models import Deportista, Arma, DocumentoDeportista, PrestamoArma
 
@@ -50,4 +49,3 @@ class PrestamoArmaAdmin(admin.ModelAdmin):
     list_filter = ('fecha_prestamo',)
     search_fields = ('arma__matricula', 'deportista_receptor__first_name')
     autocomplete_fields = ['arma', 'deportista_receptor']
-PY
