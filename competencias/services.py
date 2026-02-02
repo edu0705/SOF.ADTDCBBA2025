@@ -13,7 +13,7 @@ from asgiref.sync import async_to_sync
 # Modelos
 from .models import Competencia, Resultado, Inscripcion, Participacion
 from deportistas.models import Arma, Deportista
-from .serializers import ResultadoSerializer
+from .serializers import ResultadoSerializer, ScoreSubmissionSerializer
 from .calculadora_puntajes import CalculadoraPuntajes
 
 logger = logging.getLogger(__name__)
@@ -36,7 +36,8 @@ class ResultsService:
         Ahora: usamos 'inscripcion' + 'ronda_o_serie' como clave y hacemos select_for_update()
         sobre la inscripcion para evitar condiciones de carrera.
         """
-        serializer = ResultadoSerializer(data=data, context=context)
+        # VALIDACIÓN: usar ScoreSubmissionSerializer que acepta 'series' como write_only
+        serializer = ScoreSubmissionSerializer(data=data, context=context)
         serializer.is_valid(raise_exception=True)
         validated_data = serializer.validated_data
 
@@ -137,4 +138,3 @@ class ReportService:
             },
             "detalle_competencias": list(competencias.values('id', 'name', 'start_date', 'status'))
         }
-    # ... resto igual ...
