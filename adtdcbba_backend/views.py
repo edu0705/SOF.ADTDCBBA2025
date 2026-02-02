@@ -2,19 +2,22 @@ import os
 from django.http import HttpResponse
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
-from django.utils.http import urlunquote
+from urllib.parse import unquote as urlunquote
 
 class ProtectedMediaView(APIView):
     """
     Vista que protege los archivos media.
     Nginx delega la autenticación aquí. Si pasa, usamos X-Accel-Redirect.
     """
-    permission_classes = [IsAuthenticated] # Solo usuarios logueados ven fotos/docs
+    permission_classes = [IsAuthenticated]  # Solo usuarios logueados ven fotos/docs
 
     def get(self, request, path):
-        # Evitamos directory traversal y rutas absolutas
+        # Decodificamos el path (por ejemplo %20 => espacio) y sustituimos backslashes
         safe_path = urlunquote(path)
-        if '..' in safe_path or safe_path.startswith('/') or safe_path.startswith('\\'):
+        safe_path = safe_path.replace('\\', '/')
+
+        # Evitamos directory traversal y rutas absolutas
+        if '..' in safe_path or safe_path.startswith('/'):
             return HttpResponse(status=400)
 
         response = HttpResponse()
