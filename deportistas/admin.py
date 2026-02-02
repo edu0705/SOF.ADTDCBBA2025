@@ -1,3 +1,4 @@
+cat > deportistas/admin.py <<'PY'
 from django.contrib import admin
 from .models import Deportista, Arma, DocumentoDeportista, PrestamoArma
 
@@ -14,17 +15,17 @@ class DocumentoInline(admin.StackedInline):
 
 @admin.register(Deportista)
 class DeportistaAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'ci', 'club', 'tipo_modalidad', 'fecha_vencimiento_credencial', 'es_activo')
-    list_filter = ('tipo_modalidad', 'club', 'genero', 'es_activo')
+    # Alineamos los campos con los que realmente existen en el modelo Deportista
+    list_display = ('full_name', 'ci', 'club', 'tipo_modalidad', 'vencimiento_credencial', 'status')
+    list_filter = ('tipo_modalidad', 'club', 'status')
     search_fields = ('first_name', 'apellido_paterno', 'apellido_materno', 'ci')
     inlines = [ArmaInline, DocumentoInline]
-    
-    # Para facilitar búsquedas desde otros módulos (como Inscripciones)
     ordering = ['apellido_paterno']
-    
+
     def full_name(self, obj):
         return f"{obj.apellido_paterno} {obj.apellido_materno or ''}, {obj.first_name}"
     full_name.short_description = 'Nombre Completo'
+
 
 @admin.register(Arma)
 class ArmaAdmin(admin.ModelAdmin):
@@ -33,15 +34,20 @@ class ArmaAdmin(admin.ModelAdmin):
     list_filter = ('calibre', 'tipo')
     autocomplete_fields = ['deportista']
 
+
 @admin.register(DocumentoDeportista)
 class DocumentoDeportistaAdmin(admin.ModelAdmin):
-    list_display = ('deportista', 'tipo', 'fecha_subida', 'archivo')
-    list_filter = ('tipo', 'fecha_subida')
+    # Campos reales: document_type, file, expiration_date, uploaded_at
+    list_display = ('deportista', 'document_type', 'uploaded_at', 'file')
+    list_filter = ('document_type', 'uploaded_at')
     search_fields = ('deportista__first_name', 'deportista__ci')
+
 
 @admin.register(PrestamoArma)
 class PrestamoArmaAdmin(admin.ModelAdmin):
-    list_display = ('arma', 'deportista_receptor', 'fecha_prestamo', 'fecha_devolucion', 'estado')
-    list_filter = ('estado', 'fecha_prestamo')
+    # PrestamoArma actual tiene: arma, deportista_propietario, deportista_receptor, competencia, fecha_prestamo, observaciones
+    list_display = ('arma', 'deportista_receptor', 'fecha_prestamo', 'competencia')
+    list_filter = ('fecha_prestamo',)
     search_fields = ('arma__matricula', 'deportista_receptor__first_name')
     autocomplete_fields = ['arma', 'deportista_receptor']
+PY
