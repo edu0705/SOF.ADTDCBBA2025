@@ -1,23 +1,25 @@
 from django.test import TestCase
 from django.core.exceptions import ValidationError
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from datetime import date
 
 from clubs.models import Club
 from .models import Deportista
 from .services import GestionDeportistaService
 
+User = get_user_model()
+
 class ReglasNegocioDeportistaTest(TestCase):
     
     def setUp(self):
-        # 1. Usuario dummy para el Club
+        # 1. Usuario dummy para el Club (usa el user model correcto)
         self.user_club = User.objects.create_user(username='club_test', password='password123')
 
         # 2. Club con su usuario
         self.club_alpha = Club.objects.create(
             user=self.user_club,
             name="Club Alpha", 
-            presidente_club="Presidente Test"
+            presidente="Presidente Test"
         )
         
         # 3. Deportista base
