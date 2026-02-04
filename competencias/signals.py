@@ -2,6 +2,7 @@ from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from .models import Participacion
 
+
 @receiver(post_save, sender=Participacion)
 @receiver(post_delete, sender=Participacion)
 def recalcular_costo_inscripcion(sender, instance, **kwargs):

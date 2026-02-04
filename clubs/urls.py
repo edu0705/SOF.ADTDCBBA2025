@@ -3,8 +3,8 @@ from rest_framework.routers import DefaultRouter
 from .views import ClubViewSet
 
 router = DefaultRouter()
-router.register(r'', ClubViewSet, basename='club')
+router.register(r"", ClubViewSet, basename="club")
 
 urlpatterns = [
-    path('', include(router.urls)),
+    path("", include(router.urls)),
 ]

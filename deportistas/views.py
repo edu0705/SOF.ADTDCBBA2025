@@ -3,18 +3,21 @@ from datetime import date, timedelta
 
 from .models import Deportista, Arma, DocumentoDeportista, PrestamoArma
 from .serializers import (
-    DeportistaSerializer, 
-    ArmaSerializer, 
-    DocumentoDeportistaSerializer, 
-    PrestamoArmaSerializer
+    DeportistaSerializer,
+    ArmaSerializer,
+    DocumentoDeportistaSerializer,
+    PrestamoArmaSerializer,
 )
+
 
 # Permiso: Solo Staff o el Dueño del objeto
 class IsStaffOrOwner(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
-        if request.user.is_staff: return True
+        if request.user.is_staff:
+            return True
         # Verifica si el objeto es el propio usuario o pertenece a él
-        return obj.user == request.user if hasattr(obj, 'user') else False
+        return obj.user == request.user if hasattr(obj, "user") else False
+
 
 class DeportistaViewSet(viewsets.ModelViewSet):
     serializer_class = DeportistaSerializer
@@ -31,10 +34,10 @@ class DeportistaViewSet(viewsets.ModelViewSet):
         """Lógica de negocio para vigencia automática"""
         if not deportista.fecha_vencimiento_credencial:
             today = date.today()
-            if deportista.tipo_modalidad == 'AIRE':
+            if deportista.tipo_modalidad == "AIRE":
                 # 3 años para Aire
-                return today + timedelta(days=365*3)
-            elif deportista.tipo_modalidad in ['FUEGO', 'MIXTA']:
+                return today + timedelta(days=365 * 3)
+            elif deportista.tipo_modalidad in ["FUEGO", "MIXTA"]:
                 # Hereda de Licencia B si existe
                 return deportista.fecha_vencimiento_licencia_b
         return None
@@ -55,6 +58,7 @@ class DeportistaViewSet(viewsets.ModelViewSet):
                 instance.fecha_vencimiento_credencial = vigencia
                 instance.save()
 
+
 class ArmaViewSet(viewsets.ModelViewSet):
     serializer_class = ArmaSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -64,10 +68,14 @@ class ArmaViewSet(viewsets.ModelViewSet):
             return Arma.objects.all()
         return Arma.objects.filter(deportista__user=self.request.user)
 
+
 class DocumentoDeportistaViewSet(viewsets.ModelViewSet):
     queryset = DocumentoDeportista.objects.all()
     serializer_class = DocumentoDeportistaSerializer
-    permission_classes = [permissions.IsAdminUser] # Solo admins suben documentos oficiales
+    permission_classes = [
+        permissions.IsAdminUser
+    ]  # Solo admins suben documentos oficiales
+
 
 class PrestamoArmaViewSet(viewsets.ModelViewSet):
     queryset = PrestamoArma.objects.all()

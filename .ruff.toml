@@ -1,3 +1,2 @@
-[tool.ruff]
 line-length = 88
 exclude = ["pgdata", "redisdata", ".venv", "node_modules"]

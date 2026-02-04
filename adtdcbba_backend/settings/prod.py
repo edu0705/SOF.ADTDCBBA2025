@@ -1,15 +1,14 @@
-from .base import *
+from .base import *  # noqa: F403,F405
+from .base import env
 
 # MODO PRODUCCIÓN: Siempre False
 DEBUG = False
 
 # Host permitidos (leídos de .env)
-ALLOWED_HOSTS = env.list('DJANGO_ALLOWED_HOSTS', default=['midominio.com', 'localhost'])
+ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["midominio.com", "localhost"])
 
 # Base de Datos PostgreSQL
-DATABASES = {
-    'default': env.db('DATABASE_URL')
-}
+DATABASES = {"default": env.db("DATABASE_URL")}
 
 # --- SEGURIDAD HTTP (SSL/HTTPS) ---
 # IMPORTANTE: Descomenta las siguientes 3 líneas SOLO cuando tengas un dominio real (https://...)
@@ -24,19 +23,23 @@ SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # --- CORS & CSRF ---
-CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=['https://midominio.com'])
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS", default=["https://midominio.com"]
+)
 CORS_ALLOW_CREDENTIALS = True
 
 # ¡CRÍTICO PARA NGINX!
 # Django necesita saber que confía en el dominio que le envía la petición a través del proxy.
-CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=['https://midominio.com'])
+CSRF_TRUSTED_ORIGINS = env.list(
+    "CSRF_TRUSTED_ORIGINS", default=["https://midominio.com"]
+)
 
 # Channels con Redis
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [(env('REDIS_HOST'), 6379)],
+            "hosts": [(env("REDIS_HOST"), 6379)],
         },
     },
 }

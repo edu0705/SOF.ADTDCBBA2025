@@ -3,6 +3,7 @@ from rest_framework.permissions import IsAuthenticated
 from .models import Club
 from .serializers import ClubSerializer
 
+
 class ClubViewSet(viewsets.ModelViewSet):
     queryset = Club.objects.all()
     serializer_class = ClubSerializer

@@ -6,32 +6,34 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('clubs', '0002_initial'),
+        ("clubs", "0002_initial"),
     ]
 
     operations = [
         migrations.RenameField(
-            model_name='club',
-            old_name='president_name',
-            new_name='ciudad',
+            model_name="club",
+            old_name="president_name",
+            new_name="ciudad",
         ),
         migrations.RemoveField(
-            model_name='club',
-            name='address',
+            model_name="club",
+            name="address",
         ),
         migrations.AddField(
-            model_name='club',
-            name='logo',
-            field=models.ImageField(blank=True, null=True, upload_to='logos_clubes/'),
+            model_name="club",
+            name="logo",
+            field=models.ImageField(blank=True, null=True, upload_to="logos_clubes/"),
         ),
         migrations.AddField(
-            model_name='club',
-            name='presidente',
+            model_name="club",
+            name="presidente",
             field=models.CharField(blank=True, max_length=100, null=True),
         ),
         migrations.AddField(
-            model_name='club',
-            name='sigla',
-            field=models.CharField(blank=True, help_text='Ej: CTT, CTI', max_length=20, null=True),
+            model_name="club",
+            name="sigla",
+            field=models.CharField(
+                blank=True, help_text="Ej: CTT, CTI", max_length=20, null=True
+            ),
         ),
     ]

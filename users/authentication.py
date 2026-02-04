@@ -3,6 +3,7 @@ from rest_framework.authentication import CSRFCheck
 from rest_framework import exceptions
 from django.conf import settings
 
+
 def enforce_csrf(request):
     """
     Verifica manualmente el token CSRF para peticiones basadas en cookies.
@@ -12,7 +13,8 @@ def enforce_csrf(request):
     check.process_request(request)
     reason = check.process_view(request, None, (), {})
     if reason:
-        raise exceptions.PermissionDenied(f'CSRF Failed: {reason}')
+        raise exceptions.PermissionDenied(f"CSRF Failed: {reason}")
+
 
 class CustomJWTAuthentication(JWTAuthentication):
     def authenticate(self, request):
@@ -22,12 +24,12 @@ class CustomJWTAuthentication(JWTAuthentication):
         # 1. Prioridad: Header (No requiere CSRF extra porque JS debe inyectarlo)
         if header is not None:
             raw_token = self.get_raw_token(header)
-        
+
         # 2. Fallback: Cookie (REQUIERE validación CSRF)
         if raw_token is None:
-            cookie_name = getattr(settings, 'AUTH_COOKIE', 'access_token')
+            cookie_name = getattr(settings, "AUTH_COOKIE", "access_token")
             raw_token = request.COOKIES.get(cookie_name)
-            
+
             # Si leemos de cookie, OBLIGATORIAMENTE validamos CSRF
             if raw_token is not None:
                 enforce_csrf(request)

@@ -9,131 +9,327 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Categoria',
+            name="Categoria",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=100)),
-                ('calibre_permitido', models.CharField(blank=True, max_length=50, null=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=100)),
+                (
+                    "calibre_permitido",
+                    models.CharField(blank=True, max_length=50, null=True),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='Inscripcion',
+            name="Inscripcion",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('estado', models.CharField(choices=[('PENDIENTE', 'Pendiente'), ('APROBADA', 'Aprobada'), ('RECHAZADA', 'Rechazada')], default='PENDIENTE', max_length=10)),
-                ('costo_inscripcion', models.DecimalField(decimal_places=2, default=0.0, max_digits=10)),
-                ('monto_pagado', models.DecimalField(decimal_places=2, default=0.0, max_digits=10)),
-                ('observaciones_pago', models.TextField(blank=True, null=True)),
-                ('grupo', models.IntegerField(default=1)),
-                ('carril', models.IntegerField(default=0)),
-                ('approved_at', models.DateTimeField(blank=True, null=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "estado",
+                    models.CharField(
+                        choices=[
+                            ("PENDIENTE", "Pendiente"),
+                            ("APROBADA", "Aprobada"),
+                            ("RECHAZADA", "Rechazada"),
+                        ],
+                        default="PENDIENTE",
+                        max_length=10,
+                    ),
+                ),
+                (
+                    "costo_inscripcion",
+                    models.DecimalField(decimal_places=2, default=0.0, max_digits=10),
+                ),
+                (
+                    "monto_pagado",
+                    models.DecimalField(decimal_places=2, default=0.0, max_digits=10),
+                ),
+                ("observaciones_pago", models.TextField(blank=True, null=True)),
+                ("grupo", models.IntegerField(default=1)),
+                ("carril", models.IntegerField(default=0)),
+                ("approved_at", models.DateTimeField(blank=True, null=True)),
             ],
         ),
         migrations.CreateModel(
-            name='Juez',
+            name="Juez",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('full_name', models.CharField(max_length=100)),
-                ('license_number', models.CharField(max_length=50)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("full_name", models.CharField(max_length=100)),
+                ("license_number", models.CharField(max_length=50)),
             ],
         ),
         migrations.CreateModel(
-            name='Modalidad',
+            name="Modalidad",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=100, unique=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=100, unique=True)),
             ],
         ),
         migrations.CreateModel(
-            name='Participacion',
+            name="Participacion",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('costo_cobrado', models.DecimalField(decimal_places=2, default=0.0, max_digits=10)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "costo_cobrado",
+                    models.DecimalField(decimal_places=2, default=0.0, max_digits=10),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='Poligono',
+            name="Poligono",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=100)),
-                ('address', models.CharField(max_length=200)),
-                ('numero_licencia', models.CharField(blank=True, max_length=50, null=True)),
-                ('fecha_vencimiento_licencia', models.DateField(blank=True, null=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=100)),
+                ("address", models.CharField(max_length=200)),
+                (
+                    "numero_licencia",
+                    models.CharField(blank=True, max_length=50, null=True),
+                ),
+                ("fecha_vencimiento_licencia", models.DateField(blank=True, null=True)),
             ],
         ),
         migrations.CreateModel(
-            name='Record',
+            name="Record",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('puntaje', models.DecimalField(decimal_places=2, max_digits=10)),
-                ('fecha_registro', models.DateField()),
-                ('es_actual', models.BooleanField(default=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("puntaje", models.DecimalField(decimal_places=2, max_digits=10)),
+                ("fecha_registro", models.DateField()),
+                ("es_actual", models.BooleanField(default=True)),
             ],
         ),
         migrations.CreateModel(
-            name='Resultado',
+            name="Resultado",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('ronda_o_serie', models.CharField(max_length=50)),
-                ('detalles_json', models.JSONField(default=dict)),
-                ('puntaje', models.DecimalField(decimal_places=2, default=0.0, max_digits=10)),
-                ('fecha_registro', models.DateTimeField(auto_now_add=True)),
-                ('es_descalificado', models.BooleanField(default=False)),
-                ('motivo_descalificacion', models.CharField(blank=True, max_length=255, null=True)),
-                ('codigo_verificacion', models.UUIDField(default=uuid.uuid4, editable=False, unique=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("ronda_o_serie", models.CharField(max_length=50)),
+                ("detalles_json", models.JSONField(default=dict)),
+                (
+                    "puntaje",
+                    models.DecimalField(decimal_places=2, default=0.0, max_digits=10),
+                ),
+                ("fecha_registro", models.DateTimeField(auto_now_add=True)),
+                ("es_descalificado", models.BooleanField(default=False)),
+                (
+                    "motivo_descalificacion",
+                    models.CharField(blank=True, max_length=255, null=True),
+                ),
+                (
+                    "codigo_verificacion",
+                    models.UUIDField(default=uuid.uuid4, editable=False, unique=True),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='CategoriaCompetencia',
+            name="CategoriaCompetencia",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('costo', models.DecimalField(decimal_places=2, default=0.0, max_digits=10)),
-                ('categoria', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='competencias.categoria')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "costo",
+                    models.DecimalField(decimal_places=2, default=0.0, max_digits=10),
+                ),
+                (
+                    "categoria",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="competencias.categoria",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='Competencia',
+            name="Competencia",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('name', models.CharField(max_length=200)),
-                ('description', models.TextField(blank=True, null=True)),
-                ('start_date', models.DateField()),
-                ('end_date', models.DateField()),
-                ('type', models.CharField(choices=[('Departamental', 'Departamental'), ('Nacional', 'Nacional')], max_length=50)),
-                ('status', models.CharField(choices=[('Próxima', 'Próxima'), ('En Progreso', 'En Progreso'), ('Finalizada', 'Finalizada')], default='Próxima', max_length=50)),
-                ('costo_inscripcion_base', models.DecimalField(decimal_places=2, default=0.0, max_digits=10)),
-                ('numero_convocatoria', models.CharField(blank=True, max_length=20, null=True)),
-                ('archivo_convocatoria', models.FileField(blank=True, null=True, upload_to='convocatorias/')),
-                ('resultados_pdf', models.FileField(blank=True, null=True, upload_to='resultados_competencias/')),
-                ('hora_competencia', models.TimeField(blank=True, null=True)),
-                ('categorias', models.ManyToManyField(related_name='competencias', through='competencias.CategoriaCompetencia', to='competencias.categoria')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("name", models.CharField(max_length=200)),
+                ("description", models.TextField(blank=True, null=True)),
+                ("start_date", models.DateField()),
+                ("end_date", models.DateField()),
+                (
+                    "type",
+                    models.CharField(
+                        choices=[
+                            ("Departamental", "Departamental"),
+                            ("Nacional", "Nacional"),
+                        ],
+                        max_length=50,
+                    ),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("Próxima", "Próxima"),
+                            ("En Progreso", "En Progreso"),
+                            ("Finalizada", "Finalizada"),
+                        ],
+                        default="Próxima",
+                        max_length=50,
+                    ),
+                ),
+                (
+                    "costo_inscripcion_base",
+                    models.DecimalField(decimal_places=2, default=0.0, max_digits=10),
+                ),
+                (
+                    "numero_convocatoria",
+                    models.CharField(blank=True, max_length=20, null=True),
+                ),
+                (
+                    "archivo_convocatoria",
+                    models.FileField(blank=True, null=True, upload_to="convocatorias/"),
+                ),
+                (
+                    "resultados_pdf",
+                    models.FileField(
+                        blank=True, null=True, upload_to="resultados_competencias/"
+                    ),
+                ),
+                ("hora_competencia", models.TimeField(blank=True, null=True)),
+                (
+                    "categorias",
+                    models.ManyToManyField(
+                        related_name="competencias",
+                        through="competencias.CategoriaCompetencia",
+                        to="competencias.categoria",
+                    ),
+                ),
             ],
         ),
         migrations.AddField(
-            model_name='categoriacompetencia',
-            name='competencia',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='competencias.competencia'),
+            model_name="categoriacompetencia",
+            name="competencia",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE,
+                to="competencias.competencia",
+            ),
         ),
         migrations.CreateModel(
-            name='CompetenciaJuez',
+            name="CompetenciaJuez",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('competencia', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='competencias.competencia')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "competencia",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        to="competencias.competencia",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='Gasto',
+            name="Gasto",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('descripcion', models.CharField(max_length=200)),
-                ('monto', models.DecimalField(decimal_places=2, max_digits=10)),
-                ('fecha', models.DateField(auto_now_add=True)),
-                ('competencia', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='gastos', to='competencias.competencia')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("descripcion", models.CharField(max_length=200)),
+                ("monto", models.DecimalField(decimal_places=2, max_digits=10)),
+                ("fecha", models.DateField(auto_now_add=True)),
+                (
+                    "competencia",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="gastos",
+                        to="competencias.competencia",
+                    ),
+                ),
             ],
         ),
     ]

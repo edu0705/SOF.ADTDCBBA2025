@@ -26,4 +26,27 @@ env/
 
 # OS
 .DS_Store
-Thumbs.db
+Thumbs.db# Local docker volumes
+pgdata/
+redisdata/
+# Virtualenv
+.venv/
+node_modules/
+# Local docker volumes
+pgdata/
+redisdata/
+# Virtualenv
+.venv/
+node_modules/
+# Local docker volumes
+pgdata/
+redisdata/
+# Virtualenv
+.venv/
+node_modules/
+# Local docker volumes
+pgdata/
+redisdata/
+# Virtualenv
+.venv/
+node_modules/

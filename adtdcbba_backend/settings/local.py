@@ -1,5 +1,4 @@
-from .base import *
-import sys
+from .base import *  # noqa: F403,F405
 
 # MODO DESARROLLO
 # Activa la pantalla amarilla de errores (Solo para tu PC, nunca en Producción)
@@ -12,13 +11,13 @@ CORS_ALLOW_ALL_ORIGINS = True
 # Conectamos a PostgreSQL corriendo en Docker.
 # Usamos el puerto externo 5433 para evitar conflictos con instalaciones locales en el 5432.
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'adtdcbba_db',
-        'USER': 'postgres',
-        'PASSWORD': 'postgres',
-        'HOST': 'localhost', # Tu máquina (Host)
-        'PORT': '5433',      # Puerto expuesto por Docker
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "adtdcbba_db",
+        "USER": "postgres",
+        "PASSWORD": "postgres",
+        "HOST": "localhost",  # Tu máquina (Host)
+        "PORT": "5433",  # Puerto expuesto por Docker
     }
 }
 

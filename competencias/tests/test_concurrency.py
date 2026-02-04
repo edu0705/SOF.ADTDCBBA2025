@@ -1,11 +1,19 @@
 import threading
 from django.test import TestCase
-from decimal import Decimal
 from clubs.models import Club
 from deportistas.models import Deportista
-from competencias.models import Competencia, Modalidad, Categoria, Inscripcion, CategoriaCompetencia, Resultado, Juez
+from competencias.models import (
+    Competencia,
+    Modalidad,
+    Categoria,
+    Inscripcion,
+    CategoriaCompetencia,
+    Resultado,
+    Juez,
+)
 from competencias.services import ResultsService
 from datetime import date
+
 
 class ConcurrencyTest(TestCase):
     def setUp(self):
@@ -17,21 +25,30 @@ class ConcurrencyTest(TestCase):
             start_date=date.today(),
             end_date=date.today(),
             type="Departamental",
-            costo_inscripcion_base=0.0
+            costo_inscripcion_base=0.0,
         )
-        CategoriaCompetencia.objects.create(competencia=self.competencia, categoria=self.categoria, costo=0.0)
+        CategoriaCompetencia.objects.create(
+            competencia=self.competencia, categoria=self.categoria, costo=0.0
+        )
         self.deportista = Deportista.objects.create(
-            first_name="Conc", apellido_paterno="Test", fecha_nacimiento=date(1990,1,1), ci="CONC123", club=self.club, tipo_modalidad='AIRE'
+            first_name="Conc",
+            apellido_paterno="Test",
+            fecha_nacimiento=date(1990, 1, 1),
+            ci="CONC123",
+            club=self.club,
+            tipo_modalidad="AIRE",
         )
-        self.ins = Inscripcion.objects.create(deportista=self.deportista, competencia=self.competencia, club=self.club)
+        self.ins = Inscripcion.objects.create(
+            deportista=self.deportista, competencia=self.competencia, club=self.club
+        )
         self.juez = Juez.objects.create(full_name="Juez C", license_number="LICC")
 
     def submit(self, value, results):
         data = {
-            'inscripcion': self.ins.id,
-            'ronda_o_serie': 'R1',
-            'series': [{'puntaje': str(value)}],
-            'juez_que_registro': self.juez.id
+            "inscripcion": self.ins.id,
+            "ronda_o_serie": "R1",
+            "series": [{"puntaje": str(value)}],
+            "juez_que_registro": self.juez.id,
         }
         try:
             r = ResultsService.procesar_envio_puntajes(data=data, context={})
@@ -49,5 +66,5 @@ class ConcurrencyTest(TestCase):
         for t in threads:
             t.join()
 
-        qs = Resultado.objects.filter(inscripcion=self.ins, ronda_o_serie='R1')
+        qs = Resultado.objects.filter(inscripcion=self.ins, ronda_o_serie="R1")
         self.assertEqual(qs.count(), 1)
